@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GrammarPro — Master English Grammar</title>
+  <meta name="description" content="Interactive English Grammar Learning Platform — 120 rules, quizzes, progress tracking & AI explanations." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ===== LOADING SCREEN ===== -->
+<div id="loadingScreen">
+  <div class="loader-content">
+    <div class="loader-logo">G<span>P</span></div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+    <p>Loading 120 Grammar Rules…</p>
+  </div>
+</div>
+
+<!-- ===== CONFETTI CANVAS ===== -->
+<canvas id="confettiCanvas"></canvas>
+
+<!-- ===== SIDEBAR (Desktop) ===== -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">G<em>P</em></span>
+    <span class="logo-text">GrammarPro</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-item active" data-view="home" title="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 9L12 2l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" data-view="rules" title="All Rules">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>All Rules</span>
+    </button>
+    <button class="nav-item" data-view="quiz" title="Quick Quiz">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Quick Quiz</span>
+    </button>
+    <button class="nav-item" data-view="test" title="Test Mode">
+      <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>Test Mode</span>
+    </button>
+    <button class="nav-item" data-view="weak" title="Weak Topics">
+      <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Weak Topics</span>
+    </button>
+    <button class="nav-item" data-view="favorites" title="Favorites">
+      <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>Favorites</span>
+    </button>
+    <button class="nav-item" data-view="stats" title="Statistics">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Statistics</span>
+    </button>
+    <button class="nav-item" data-view="settings" title="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-streak">
+    <div class="streak-fire">🔥</div>
+    <div>
+      <div class="streak-num" id="sidebarStreak">0</div>
+      <div class="streak-label">Day Streak</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main id="mainContent">
+
+  <!-- TOP BAR -->
+  <header id="topBar">
+    <button id="menuToggle" aria-label="Menu">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div id="searchWrapper">
+      <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Search rules, topics…" autocomplete="off" />
+      <kbd class="search-hint">⌘K</kbd>
+      <div id="searchDropdown"></div>
+    </div>
+    <div class="topbar-right">
+      <button id="themeToggle" aria-label="Toggle theme" title="Toggle Dark Mode">
+        <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <div class="topbar-xp">
+        <span id="topbarXP">0</span> XP
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== VIEWS ===== -->
+
+  <!-- HOME VIEW -->
+  <section id="view-home" class="view active">
+    <div class="hero-section">
+      <div class="hero-text">
+        <div class="hero-badge">✦ 120 Grammar Rules</div>
+        <h1>Master English<br/><span class="gradient-text">Grammar</span></h1>
+        <p>Learn, practice & track your progress with interactive quizzes, AI explanations, and personalized weak-topic analysis.</p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="app.switchView('rules')">Start Learning →</button>
+          <button class="btn-outline" onclick="app.switchView('test')">Take a Test</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card-float">
+          <div class="hc-badge">Rule #1</div>
+          <div class="hc-title">Each vs Every</div>
+          <div class="hc-hint">Takes singular verb…</div>
+        </div>
+        <div class="hero-card-float hc2">
+          <div class="hc-badge">🔥 Streak</div>
+          <div class="hc-title" id="heroStreakNum">0 Days</div>
+        </div>
+        <div class="hero-card-float hc3">
+          <div class="hc-badge">✓ Completed</div>
+          <div class="hc-title" id="heroCompleted">0 / 120</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Stats Row -->
+    <div class="quick-stats">
+      <div class="qs-card">
+        <div class="qs-icon">📚</div>
+        <div class="qs-num" id="qsRulesStudied">0</div>
+        <div class="qs-label">Rules Studied</div>
+      </div>
+      <div class="qs-card">
+        <div class="qs-icon">🎯</div>
+        <div class="qs-num" id="qsAccuracy">0%</div>
+        <div class="qs-label">Accuracy</div>
+      </div>
+      <div class="qs-card">
+        <div class="qs-icon">⚡</div>
+        <div class="qs-num" id="qsXP">0</div>
+        <div class="qs-label">XP Earned</div>
+      </div>
+      <div class="qs-card">
+        <div class="qs-icon">🔥</div>
+        <div class="qs-num" id="qsStreak">0</div>
+        <div class="qs-label">Day Streak</div>
+      </div>
+    </div>
+
+    <!-- Overall Progress Bar -->
+    <div class="overall-progress-section">
+      <div class="op-header">
+        <span>Overall Progress</span>
+        <span id="opPercent">0%</span>
+      </div>
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="opBar" style="width:0%"></div></div>
+    </div>
+
+    <!-- Continue / Recent -->
+    <div class="continue-section">
+      <h2 class="section-title">Continue Learning</h2>
+      <div id="continueCards" class="rule-grid"></div>
+    </div>
+  </section>
+
+  <!-- ALL RULES VIEW -->
+  <section id="view-rules" class="view">
+    <div class="view-header">
+      <h2>All Grammar Rules</h2>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+        <button class="filter-btn" data-filter="incomplete">Incomplete</button>
+        <button class="filter-btn" data-filter="favorites">Starred</button>
+        <button class="filter-btn" data-filter="weak">Weak</button>
+      </div>
+    </div>
+    <div id="rulesGrid" class="rule-grid"></div>
+    <div id="rulesEmpty" class="empty-state hidden">
+      <div class="es-icon">🔍</div>
+      <div class="es-text">No rules found</div>
+    </div>
+  </section>
+
+  <!-- QUICK QUIZ VIEW -->
+  <section id="view-quiz" class="view">
+    <div class="view-header">
+      <h2>Quick Quiz</h2>
+      <p class="view-sub">Practice rule by rule</p>
+    </div>
+    <div id="quizContainer"></div>
+  </section>
+
+  <!-- TEST MODE VIEW -->
+  <section id="view-test" class="view">
+    <div id="testSetup" class="card-panel">
+      <div class="test-setup-icon">⚡</div>
+      <h2>Random Test Mode</h2>
+      <p>Challenge yourself with random MCQ questions from all 120 rules.</p>
+      <div class="test-options">
+        <label class="test-opt">
+          <input type="radio" name="testSize" value="10" checked /> 10 Questions
+        </label>
+        <label class="test-opt">
+          <input type="radio" name="testSize" value="25" /> 25 Questions
+        </label>
+        <label class="test-opt">
+          <input type="radio" name="testSize" value="50" /> 50 Questions
+        </label>
+      </div>
+      <div class="timer-toggle-row">
+        <label class="toggle-label">
+          <input type="checkbox" id="timerToggle" /> Enable Timer (30s/question)
+        </label>
+      </div>
+      <button class="btn-primary" id="startTestBtn">Start Test →</button>
+    </div>
+    <div id="testActive" class="hidden"></div>
+    <div id="testResult" class="hidden"></div>
+  </section>
+
+  <!-- WEAK TOPICS VIEW -->
+  <section id="view-weak" class="view">
+    <div class="view-header">
+      <h2>⚠️ Weak Topics</h2>
+      <p class="view-sub">Rules you got wrong most often — revise these first</p>
+    </div>
+    <div id="weakGrid" class="rule-grid"></div>
+    <div id="weakEmpty" class="empty-state hidden">
+      <div class="es-icon">🎉</div>
+      <div class="es-text">No weak topics yet! Keep practising.</div>
+    </div>
+  </section>
+
+  <!-- FAVORITES VIEW -->
+  <section id="view-favorites" class="view">
+    <div class="view-header">
+      <h2>⭐ Favorites</h2>
+      <p class="view-sub">Your bookmarked rules</p>
+    </div>
+    <div id="favGrid" class="rule-grid"></div>
+    <div id="favEmpty" class="empty-state hidden">
+      <div class="es-icon">⭐</div>
+      <div class="es-text">No favorites yet. Click the ★ on any rule to bookmark it.</div>
+    </div>
+  </section>
+
+  <!-- STATISTICS VIEW -->
+  <section id="view-stats" class="view">
+    <div class="view-header"><h2>📊 Statistics</h2></div>
+    <div class="stats-grid">
+      <div class="stat-big-card">
+        <div class="sbc-label">Rules Completed</div>
+        <div class="sbc-val" id="statCompleted">0 / 120</div>
+        <div class="progress-bar-track"><div class="progress-bar-fill" id="statBar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-big-card">
+        <div class="sbc-label">Overall Accuracy</div>
+        <div class="sbc-val accent" id="statAccuracy">0%</div>
+      </div>
+      <div class="stat-big-card">
+        <div class="sbc-label">Total XP</div>
+        <div class="sbc-val gold" id="statXP">0</div>
+      </div>
+      <div class="stat-big-card">
+        <div class="sbc-label">Day Streak</div>
+        <div class="sbc-val fire" id="statStreak">🔥 0</div>
+      </div>
+    </div>
+    <div class="stats-section-title">Correct vs Wrong Answers</div>
+    <div class="answer-breakdown">
+      <div class="ab-bar-wrap">
+        <div class="ab-label green">✓ Correct: <span id="statCorrect">0</span></div>
+        <div class="ab-bar"><div class="ab-fill green" id="abCorrectBar" style="width:0%"></div></div>
+      </div>
+      <div class="ab-bar-wrap">
+        <div class="ab-label red">✗ Wrong: <span id="statWrong">0</span></div>
+        <div class="ab-bar"><div class="ab-fill red" id="abWrongBar" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="stats-section-title">Top Weak Rules</div>
+    <div id="statsWeakList" class="weak-list"></div>
+    <div class="danger-zone">
+      <button class="btn-danger" id="resetProgressBtn">Reset All Progress</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS VIEW -->
+  <section id="view-settings" class="view">
+    <div class="view-header"><h2>⚙️ Settings</h2></div>
+    <div class="settings-cards">
+      <div class="setting-card">
+        <div class="sc-title">🌙 Dark Mode</div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="darkModeToggle" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="setting-card">
+        <div class="sc-title">🤖 AI Explanations (OpenAI)</div>
+        <div class="sc-desc">Enter your OpenAI API key to enable AI-powered deeper explanations and bonus quizzes. <strong>For personal use only — never share your key.</strong></div>
+        <div class="api-key-row">
+          <input type="password" id="apiKeyInput" placeholder="sk-..." class="api-key-field" />
+          <button class="btn-small" id="saveApiKey">Save Key</button>
+        </div>
+        <div class="api-key-status" id="apiKeyStatus"></div>
+        <div class="api-warning">⚠️ Your key is stored only in your browser's localStorage and never sent anywhere except the OpenAI API.</div>
+      </div>
+      <div class="setting-card">
+        <div class="sc-title">⌨️ Keyboard Shortcuts</div>
+        <div class="shortcuts-list">
+          <div class="shortcut-row"><kbd>⌘K</kbd> or <kbd>/</kbd> <span>Focus search</span></div>
+          <div class="shortcut-row"><kbd>D</kbd> <span>Toggle dark mode</span></div>
+          <div class="shortcut-row"><kbd>1–4</kbd> <span>Select quiz option (when quiz open)</span></div>
+          <div class="shortcut-row"><kbd>→</kbd> <span>Next rule</span></div>
+          <div class="shortcut-row"><kbd>Esc</kbd> <span>Close modal</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main><!-- end mainContent -->
+
+<!-- ===== BOTTOM NAV (Mobile) ===== -->
+<nav id="bottomNav">
+  <button class="bnav-item active" data-view="home">
+    <svg viewBox="0 0 24 24"><path d="M3 9L12 2l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="bnav-item" data-view="rules">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    <span>Rules</span>
+  </button>
+  <button class="bnav-item bnav-center" data-view="test">
+    <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span>Test</span>
+  </button>
+  <button class="bnav-item" data-view="weak">
+    <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+    <span>Weak</span>
+  </button>
+  <button class="bnav-item" data-view="stats">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Stats</span>
+  </button>
+</nav>
+
+<!-- ===== RULE DETAIL MODAL ===== -->
+<div id="ruleModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+  <div class="modal-box" id="ruleModalBox">
+    <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- ===== AI EXPLANATION MODAL ===== -->
+<div id="aiModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+  <div class="modal-box ai-modal-box">
+    <button class="modal-close" id="aiModalClose" aria-label="Close">✕</button>
+    <div class="ai-modal-header">
+      <span class="ai-badge">🤖 AI Explanation</span>
+      <h3 id="aiModalTitle">Rule Title</h3>
+    </div>
+    <div id="aiModalContent" class="ai-response-area">
+      <div class="ai-loading">
+        <div class="ai-spinner"></div>
+        <p>Generating deeper explanation…</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
