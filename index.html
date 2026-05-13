@@ -304,14 +304,42 @@
         </label>
       </div>
       <div class="setting-card">
-        <div class="sc-title">🤖 AI Explanations (OpenAI)</div>
-        <div class="sc-desc">Enter your OpenAI API key to enable AI-powered deeper explanations and bonus quizzes. <strong>For personal use only — never share your key.</strong></div>
+        <div class="sc-title">🤖 AI Explanations</div>
+        <div class="sc-desc">Choose your AI provider and paste your API key to enable deeper explanations, exam tricks &amp; bonus quizzes. <strong>For personal use only.</strong></div>
+
+        <!-- Provider selector -->
+        <div class="provider-selector" id="providerSelector">
+          <button class="provider-btn active" data-provider="gemini">
+            <span class="pb-icon">🌐</span>
+            <span class="pb-name">Gemini</span>
+            <span class="pb-tag free">Free</span>
+          </button>
+          <button class="provider-btn" data-provider="groq">
+            <span class="pb-icon">⚡</span>
+            <span class="pb-name">Groq</span>
+            <span class="pb-tag free">Free</span>
+          </button>
+          <button class="provider-btn" data-provider="openai">
+            <span class="pb-icon">🧠</span>
+            <span class="pb-name">OpenAI</span>
+            <span class="pb-tag paid">Paid</span>
+          </button>
+          <button class="provider-btn" data-provider="anthropic">
+            <span class="pb-icon">🤖</span>
+            <span class="pb-name">Claude</span>
+            <span class="pb-tag paid">Paid</span>
+          </button>
+        </div>
+
+        <!-- Provider help text -->
+        <div class="provider-help" id="providerHelp"></div>
+
         <div class="api-key-row">
-          <input type="password" id="apiKeyInput" placeholder="sk-..." class="api-key-field" />
-          <button class="btn-small" id="saveApiKey">Save Key</button>
+          <input type="password" id="apiKeyInput" placeholder="Paste your API key here…" class="api-key-field" />
+          <button class="btn-small" id="saveApiKey">Save</button>
         </div>
         <div class="api-key-status" id="apiKeyStatus"></div>
-        <div class="api-warning">⚠️ Your key is stored only in your browser's localStorage and never sent anywhere except the OpenAI API.</div>
+        <div class="api-warning">⚠️ Your key is stored only in your browser's localStorage and is sent directly to the selected provider — never to anyone else.</div>
       </div>
       <div class="setting-card">
         <div class="sc-title">⌨️ Keyboard Shortcuts</div>

@@ -1019,7 +1019,39 @@ kbd {
 }
 #sidebarOverlay.open { display: block; }
 
-/* ---- Scrollbar ---- */
+/* ---- PROVIDER SELECTOR ---- */
+.provider-selector {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.provider-btn {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 4px; padding: 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer; min-width: 76px;
+  transition: all var(--transition);
+  background: var(--surface2);
+}
+.provider-btn:hover { border-color: var(--accent); }
+.provider-btn.active { border-color: var(--accent); background: rgba(232,75,30,0.06); }
+.pb-icon { font-size: 20px; }
+.pb-name { font-size: 12px; font-weight: 700; color: var(--text); }
+.pb-tag {
+  font-size: 10px; font-weight: 700;
+  padding: 1px 7px; border-radius: 99px; letter-spacing: 0.04em;
+}
+.pb-tag.free { background: rgba(34,197,94,0.12); color: var(--green); }
+.pb-tag.paid { background: rgba(232,75,30,0.1); color: var(--accent); }
+.provider-help {
+  font-size: 12px; color: var(--text2);
+  background: var(--bg2); border-radius: var(--radius-sm);
+  padding: 8px 12px; line-height: 1.6;
+  margin-bottom: 4px;
+}
+.provider-help a { color: var(--accent); }
+
+/* ---- SCROLLBAR ---- */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }

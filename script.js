@@ -528,10 +528,91 @@ document.getElementById('ruleModal').addEventListener('click', e => {
 // ============================================
 // AI MODAL
 // ============================================
+// MULTI-PROVIDER AI
+// ============================================
+
+const AI_PROVIDERS = {
+  gemini: {
+    name: 'Google Gemini',
+    placeholder: 'AIzaSy...',
+    helpHtml: '🌐 <strong>Google Gemini (Free)</strong> — Get a free key at <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a> → "Get API Key". No credit card needed.',
+    async call(apiKey, prompt) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error?.message || `Error ${res.status}`); }
+      const data = await res.json();
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response.';
+    }
+  },
+  groq: {
+    name: 'Groq',
+    placeholder: 'gsk_...',
+    helpHtml: '⚡ <strong>Groq (Free)</strong> — Get a free key at <a href="https://console.groq.com" target="_blank">console.groq.com</a> → API Keys → Create. Runs Llama 3 ultra fast.',
+    async call(apiKey, prompt) {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+        body: JSON.stringify({
+          model: 'llama3-8b-8192',
+          messages: [{ role: 'user', content: prompt }],
+          max_tokens: 1000
+        })
+      });
+      if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error?.message || `Error ${res.status}`); }
+      const data = await res.json();
+      return data.choices?.[0]?.message?.content || 'No response.';
+    }
+  },
+  openai: {
+    name: 'OpenAI',
+    placeholder: 'sk-...',
+    helpHtml: '🧠 <strong>OpenAI (Paid)</strong> — Get a key at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a>. New accounts get ~$5 free credit.',
+    async call(apiKey, prompt) {
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [{ role: 'user', content: prompt }],
+          max_tokens: 1000
+        })
+      });
+      if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error?.message || `Error ${res.status}`); }
+      const data = await res.json();
+      return data.choices?.[0]?.message?.content || 'No response.';
+    }
+  },
+  anthropic: {
+    name: 'Claude (Anthropic)',
+    placeholder: 'sk-ant-...',
+    helpHtml: '🤖 <strong>Claude / Anthropic (Paid)</strong> — Get a key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys.',
+    async call(apiKey, prompt) {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({
+          model: 'claude-haiku-4-5-20251001',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+      if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error?.message || `Error ${res.status}`); }
+      const data = await res.json();
+      return data.content?.map(c => c.text || '').join('') || 'No response.';
+    }
+  }
+};
+
 async function openAIModal(rule) {
-  const apiKey = Store.get('gp_apikey', '');
+  const provider = Store.get('gp_provider', 'gemini');
+  const apiKey = Store.get('gp_apikey_' + provider, '');
+
   if (!apiKey) {
-    showToast('⚠️ Add your OpenAI API key in Settings first.', 3500);
+    showToast(`⚠️ Add your ${AI_PROVIDERS[provider].name} API key in Settings first.`, 3500);
     app.switchView('settings');
     return;
   }
@@ -540,7 +621,7 @@ async function openAIModal(rule) {
   document.getElementById('aiModalContent').innerHTML = `
     <div class="ai-loading">
       <div class="ai-spinner"></div>
-      <p>Generating deeper explanation…</p>
+      <p>Asking ${AI_PROVIDERS[provider].name}…</p>
     </div>
   `;
   document.getElementById('aiModal').classList.remove('hidden');
@@ -561,34 +642,14 @@ Please provide:
 Keep it concise, exam-focused, and beginner-friendly.`;
 
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: 'claude-opus-4-5',
-        max_tokens: 1000,
-        messages: [{ role: 'user', content: prompt }]
-      })
-    });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error?.message || `API error ${res.status}`);
-    }
-
-    const data = await res.json();
-    const text = data.content?.map(c => c.text || '').join('') || 'No response.';
-
-    document.getElementById('aiModalContent').innerHTML = `<div style="white-space:pre-wrap;line-height:1.8;">${escHtml(text)}</div>`;
+    const text = await AI_PROVIDERS[provider].call(apiKey, prompt);
+    document.getElementById('aiModalContent').innerHTML =
+      `<div style="white-space:pre-wrap;line-height:1.8;">${escHtml(text)}</div>`;
   } catch (err) {
     document.getElementById('aiModalContent').innerHTML = `
       <div style="color:var(--red);padding:16px;">
         <strong>Error:</strong> ${escHtml(err.message)}<br/><br/>
-        <small>Check your API key in Settings, or try again.</small>
+        <small>Check your API key in Settings and try again.</small>
       </div>`;
   }
 }
@@ -1097,22 +1158,73 @@ const app = {
     // Theme
     Theme.init();
 
-    // Settings
-    const apiInput = document.getElementById('apiKeyInput');
-    const savedKey = Store.get('gp_apikey', '');
-    if (savedKey) { apiInput.value = savedKey; document.getElementById('apiKeyStatus').textContent = '✓ API key saved'; document.getElementById('apiKeyStatus').className = 'api-key-status ok'; }
-    document.getElementById('saveApiKey').addEventListener('click', () => {
-      const key = apiInput.value.trim();
-      if (key.startsWith('sk-') || key.startsWith('sk-ant-')) {
-        Store.set('gp_apikey', key);
-        document.getElementById('apiKeyStatus').textContent = '✓ Saved! AI features now enabled.';
-        document.getElementById('apiKeyStatus').className = 'api-key-status ok';
-        showToast('🤖 API key saved!');
-      } else {
-        document.getElementById('apiKeyStatus').textContent = '✗ Invalid key format (should start with sk-)';
-        document.getElementById('apiKeyStatus').className = 'api-key-status err';
+    // Settings — multi-provider AI
+    const initSettings = () => {
+      const savedProvider = Store.get('gp_provider', 'gemini');
+      let currentProvider = savedProvider;
+
+      // Render provider help
+      const updateHelp = (p) => {
+        const helpEl = document.getElementById('providerHelp');
+        const statusEl = document.getElementById('apiKeyStatus');
+        const apiInput = document.getElementById('apiKeyInput');
+        if (helpEl) helpEl.innerHTML = AI_PROVIDERS[p].helpHtml;
+        if (apiInput) {
+          apiInput.placeholder = AI_PROVIDERS[p].placeholder;
+          const saved = Store.get('gp_apikey_' + p, '');
+          apiInput.value = saved ? '••••••••••••' + saved.slice(-4) : '';
+          if (statusEl) {
+            statusEl.textContent = saved ? `✓ ${AI_PROVIDERS[p].name} key saved` : '';
+            statusEl.className = 'api-key-status' + (saved ? ' ok' : '');
+          }
+        }
+      };
+
+      // Highlight active provider btn
+      const updateProviderBtns = (p) => {
+        document.querySelectorAll('.provider-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.provider === p);
+        });
+      };
+
+      updateHelp(savedProvider);
+      updateProviderBtns(savedProvider);
+
+      // Provider button clicks
+      document.querySelectorAll('.provider-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentProvider = btn.dataset.provider;
+          Store.set('gp_provider', currentProvider);
+          updateProviderBtns(currentProvider);
+          updateHelp(currentProvider);
+        });
+      });
+
+      // Clear input on focus so user can type new key
+      const apiInput = document.getElementById('apiKeyInput');
+      if (apiInput) {
+        apiInput.addEventListener('focus', () => {
+          const saved = Store.get('gp_apikey_' + currentProvider, '');
+          if (saved) apiInput.value = '';
+        });
       }
-    });
+
+      // Save key
+      document.getElementById('saveApiKey').addEventListener('click', () => {
+        const key = (apiInput ? apiInput.value.trim() : '');
+        const statusEl = document.getElementById('apiKeyStatus');
+        if (!key || key.length < 8) {
+          if (statusEl) { statusEl.textContent = '✗ Key too short — paste the full key.'; statusEl.className = 'api-key-status err'; }
+          return;
+        }
+        Store.set('gp_apikey_' + currentProvider, key);
+        Store.set('gp_provider', currentProvider);
+        if (statusEl) { statusEl.textContent = `✓ ${AI_PROVIDERS[currentProvider].name} key saved!`; statusEl.className = 'api-key-status ok'; }
+        if (apiInput) apiInput.value = '••••••••••••' + key.slice(-4);
+        showToast(`🤖 ${AI_PROVIDERS[currentProvider].name} key saved!`);
+      });
+    };
+    initSettings();
 
     // Reset progress
     document.getElementById('resetProgressBtn').addEventListener('click', () => {
